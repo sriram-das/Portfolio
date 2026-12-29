@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Studio — Interactive Portfolio Builder</title>
+<style>
+:root{--accent:#6d5dfc;--ink:#202337;--muted:#74788b;--paper:#fff;--canvas:#f2f3f8;--line:#e7e8ef;--radius:16px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--canvas);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.topbar{height:66px;background:#171927;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
+.brand{font-weight:800;letter-spacing:-.4px}.brand span{color:#a99fff}.top-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:10px;font-weight:650;font-size:12px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.dark{background:#292d40;color:white;border-color:#41465b}.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.app{display:grid;grid-template-columns:350px minmax(0,1fr);min-height:calc(100vh - 66px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);height:calc(100vh - 66px);position:sticky;top:66px;overflow:auto;padding:18px}
+.side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.side-head h2{font-size:16px;margin:0}.sub{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:5px;background:#f3f4f8;padding:4px;border-radius:11px;margin-bottom:17px}.tab{flex:1;border:0;background:transparent;padding:9px 4px;border-radius:8px;font-size:11px;font-weight:700;color:#73778a}.tab.active{background:white;color:var(--ink);box-shadow:0 1px 5px #17192712}
+.panel{display:none}.panel.active{display:block}.field{margin:0 0 13px}.field label{display:block;font-size:11px;font-weight:750;margin-bottom:6px;color:#555a6e}.field input,.field textarea,.field select{width:100%;border:1px solid #e2e4ed;border-radius:9px;padding:10px 11px;background:#fff;outline:none;font-size:12px;color:var(--ink)}.field textarea{min-height:76px;resize:vertical;line-height:1.5}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+.group-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#9296a6;font-weight:800;margin:20px 0 11px}.hint{font-size:10px;color:#9296a6;line-height:1.5;margin-top:5px}
+.color-row{display:flex;gap:8px;align-items:center}.color-row input[type=color]{width:38px;height:34px;padding:2px;border:1px solid var(--line);border-radius:8px;background:white}.swatches{display:flex;gap:7px;flex-wrap:wrap}.swatch{width:25px;height:25px;border:2px solid white;outline:1px solid #ddd;border-radius:50%;padding:0}
+.checkrow{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0}.checkrow input{accent-color:var(--accent)}
+.section-item{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:9px;margin:7px 0}.section-item .secname{font-size:12px;font-weight:650;flex:1}.section-item button{border:0;background:#f4f4f8;border-radius:7px;padding:5px 8px;font-size:11px}
+.preview-wrap{padding:24px;min-width:0}.preview-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.preview-top h2{font-size:14px;margin:0}.preview-top span{font-size:11px;color:var(--muted)}
+.preview-frame{background:#dfe1e9;border-radius:18px;padding:22px;min-height:calc(100vh - 145px);overflow:auto}
+.portfolio{--pbg:#fff;--ptxt:#22263a;--pmuted:#71768b;--paccent:var(--accent);max-width:980px;margin:0 auto;background:var(--pbg);color:var(--ptxt);min-height:760px;border-radius:13px;overflow:hidden;box-shadow:0 12px 45px #1d203015}
+.portfolio.dark{--pbg:#171a29;--ptxt:#f4f5fb;--pmuted:#a4a8ba}
+.portfolio.warm{--pbg:#fffaf2;--ptxt:#302b27;--pmuted:#81766d}
+.portfolio.minimal{border-radius:3px;box-shadow:none}
+.port-nav{height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 7%;border-bottom:1px solid color-mix(in srgb,var(--ptxt) 10%,transparent)}
+.port-logo{font-weight:850;letter-spacing:-.5px}.port-logo b{color:var(--paccent)}.port-links{display:flex;gap:17px;font-size:10px;color:var(--pmuted)}
+.hero{padding:72px 9% 60px;display:grid;grid-template-columns:1fr 190px;gap:30px;align-items:center;background:linear-gradient(135deg,color-mix(in srgb,var(--paccent) 9%,var(--pbg)),var(--pbg) 65%)}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--paccent);font-weight:800}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.04;letter-spacing:-2px;margin:13px 0}.hero p{font-size:13px;line-height:1.8;color:var(--pmuted);max-width:560px}.hero-photo{width:170px;height:170px;border-radius:28px;background:color-mix(in srgb,var(--paccent) 14%,var(--pbg));display:grid;place-items:center;color:var(--paccent);font-size:44px;font-weight:800;overflow:hidden}.hero-photo img{width:100%;height:100%;object-fit:cover}
+.hero-cta{display:inline-block;margin-top:12px;background:var(--paccent);color:white;padding:11px 17px;border-radius:8px;text-decoration:none;font-size:11px;font-weight:750}
+.port-section{padding:40px 9%;border-top:1px solid color-mix(in srgb,var(--ptxt) 9%,transparent)}.port-section h2{font-size:20px;letter-spacing:-.6px;margin:0 0 18px}.port-section p{font-size:12px;line-height:1.8;color:var(--pmuted);white-space:pre-line}
+.edu-card,.project-card{border:1px solid color-mix(in srgb,var(--ptxt) 12%,transparent);padding:15px;border-radius:10px;margin:9px 0}.edu-card strong,.project-card strong{font-size:12px}.edu-card small,.project-card small{display:block;color:var(--pmuted);font-size:10px;margin-top:5px}.skill-list{display:flex;flex-wrap:wrap;gap:8px}.skill{border:1px solid color-mix(in srgb,var(--paccent) 30%,transparent);color:var(--paccent);background:color-mix(in srgb,var(--paccent) 7%,transparent);padding:7px 11px;border-radius:7px;font-size:10px;font-weight:700}
+.contact-line{font-size:12px;color:var(--pmuted);margin:8px 0}.footer{padding:22px 9%;font-size:10px;color:var(--pmuted);border-top:1px solid color-mix(in srgb,var(--ptxt) 9%,transparent)}
+.toast{position:fixed;bottom:20px;right:20px;background:#202337;color:white;padding:12px 16px;border-radius:10px;font-size:12px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:30}.toast.show{opacity:1;transform:none}
+@media(max-width:850px){.app{grid-template-columns:1fr}.sidebar{position:relative;top:auto;height:auto;border-right:0;border-bottom:1px solid var(--line)}.preview-wrap{padding:12px}.preview-frame{padding:10px}.hero{grid-template-columns:1fr;padding:45px 8%}.hero-photo{width:115px;height:115px;grid-row:1}.port-links{display:none}.topbar{padding:0 12px}.top-actions .btn{padding:8px;font-size:10px}}
+@media print{body{background:white}.topbar,.sidebar,.preview-top{display:none!important}.app{display:block}.preview-wrap{padding:0}.preview-frame{padding:0;background:white}.portfolio{box-shadow:none;max-width:none}}
+
+/* Reliable live theme variables: applied directly to the portfolio preview. */
+.portfolio{--paccent:#6d5dfc;transition:background .2s ease,color .2s ease; font-family:Inter,system-ui,sans-serif}
+.portfolio[data-theme="light"]{--pbg:#ffffff;--ptxt:#22263a;--pmuted:#71768b}
+.portfolio[data-theme="dark"]{--pbg:#171a29;--ptxt:#f4f5fb;--pmuted:#a4a8ba}
+.portfolio[data-theme="warm"]{--pbg:#fffaf2;--ptxt:#302b27;--pmuted:#81766d}
+.portfolio[data-theme="minimal"]{--pbg:#ffffff;--ptxt:#242424;--pmuted:#777777;border-radius:3px;box-shadow:none}
+.portfolio[data-layout="minimal"] .hero{padding-top:48px;padding-bottom:42px}
+.portfolio[data-layout="minimal"] .port-nav{border-bottom:0}
+.portfolio .hero-photo{flex-shrink:0}
+.portfolio .hero-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:inherit}
+.portfolio .skill{border-color:var(--paccent);color:var(--paccent)}
+.portfolio .hero-cta{background:var(--paccent)}
+@media(max-width:600px){.hero{grid-template-columns:1fr!important}.hero-photo{grid-row:auto!important;width:112px!important;height:112px!important}.port-section{padding:30px 7%}.hero h1{letter-spacing:-1px}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">PORTFOLIO <span>STUDIO</span></div>
+  <div class="top-actions">
+    <button class="btn dark" id="resetBtn">Reset</button>
+    <button class="btn" id="saveBtn">Save</button>
+    <button class="btn primary" id="exportBtn">Export HTML ↓</button>
+  </div>
+</header>
+<div class="app">
+<aside class="sidebar">
+  <div class="side-head"><h2>Website editor</h2><span class="sub">LIVE EDITOR</span></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="content">Content</button>
+    <button class="tab" data-tab="design">Design</button>
+    <button class="tab" data-tab="sections">Sections</button>
+  </div>
+  <div class="panel active" id="content">
+    <div class="group-title">Profile information</div>
+    <div class="field"><label>Full name</label><input id="name" value="Alex Morgan"></div>
+    <div class="field"><label>Professional title</label><input id="role" value="BCA Student · Aspiring Developer"></div>
+    <div class="field"><label>Short introduction</label><textarea id="intro">I'm a curious and motivated student interested in technology, creative problem-solving and building useful digital experiences. Welcome to my portfolio.</textarea></div>
+    <div class="field"><label>About me</label><textarea id="about">I enjoy learning new technologies, working on practical projects and continuously improving my skills. I believe in learning by doing and turning ideas into meaningful work.</textarea></div>
+    <div class="field"><label>Profile photo</label><input id="photo" type="file" accept="image/*"><div class="hint">Optional. Choose a photo from your device.</div></div>
+    <div class="group-title">Education</div>
+    <div class="field"><label>Degree / course</label><input id="degree" value="Bachelor of Computer Applications (BCA)"></div>
+    <div class="field"><label>College / institution</label><input id="college" value="Your College Name"></div>
+    <div class="field"><label>Year / duration</label><input id="year" value="2024 – 2027"></div>
+    <div class="field"><label>Education details</label><textarea id="eduDesc">Currently pursuing undergraduate studies, building a foundation in programming, databases and computer applications.</textarea></div>
+    <div class="group-title">Skills & contact</div>
+    <div class="field"><label>Skills (separate with commas)</label><textarea id="skills">HTML, CSS, JavaScript, Python, Communication, Problem Solving</textarea></div>
+    <div class="field"><label>Email address</label><input id="email" value="alex@example.com"></div>
+    <div class="field"><label>Phone (optional)</label><input id="phone" value="+91 00000 00000"></div>
+    <div class="field"><label>Location</label><input id="location" value="Odisha, India"></div>
+    <div class="field"><label>LinkedIn URL</label><input id="linkedin" value="#"></div>
+    <div class="field"><label>Portfolio / GitHub URL</label><input id="website" value="#"></div>
+    <div class="group-title">Project details</div>
+    <div class="field"><label>Project 1 title</label><input id="project1" value="Student Management System"></div>
+    <div class="field"><label>Project 1 description</label><textarea id="project1desc">A simple project concept to organise student information and make records easier to manage.</textarea></div>
+    <div class="field"><label>Project 2 title</label><input id="project2" value="Personal Portfolio Website"></div>
+    <div class="field"><label>Project 2 description</label><textarea id="project2desc">A responsive portfolio website built to present my education, skills and projects.</textarea></div>
+  </div>
+  <div class="panel" id="design">
+    <div class="group-title">Choose a theme</div>
+    <div class="field"><label>Preset</label><select id="theme"><option value="light">Clean light</option><option value="dark">Midnight dark</option><option value="warm">Warm paper</option><option value="minimal">Minimal monochrome</option></select></div>
+    <div class="field"><label>Accent colour</label><div class="color-row"><input type="color" id="accent" value="#6d5dfc"><span class="sub">Buttons, highlights and skill tags</span></div></div>
+    <div class="field"><label>Quick colour palettes</label><div class="swatches">
+      <button class="swatch" style="background:#6d5dfc" data-color="#6d5dfc" title="Violet"></button><button class="swatch" style="background:#087e8b" data-color="#087e8b" title="Teal"></button><button class="swatch" style="background:#e05d44" data-color="#e05d44" title="Coral"></button><button class="swatch" style="background:#28745b" data-color="#28745b" title="Forest"></button><button class="swatch" style="background:#d28b28" data-color="#d28b28" title="Amber"></button><button class="swatch" style="background:#2764c5" data-color="#2764c5" title="Blue"></button>
+    </div></div>
+    <div class="field"><label>Font style</label><select id="font"><option value="Inter, system-ui, sans-serif">Modern sans-serif</option><option value="Georgia, serif">Classic serif</option><option value="'Trebuchet MS', sans-serif">Friendly rounded</option><option value="Arial, sans-serif">Arial</option></select></div>
+    <div class="field"><label>Preview layout</label><select id="layout"><option value="standard">Standard portfolio</option><option value="minimal">Minimal portfolio</option></select></div>
+    <div class="hint">Theme and colour changes update the preview instantly. Try different combinations.</div>
+  </div>
+  <div class="panel" id="sections">
+    <div class="group-title">Visible sections</div>
+    <div class="hint">Turn sections on or off in the preview.</div>
+    <label class="checkrow"><input type="checkbox" data-section="aboutSection" checked> About me</label>
+    <label class="checkrow"><input type="checkbox" data-section="educationSection" checked> Education</label>
+    <label class="checkrow"><input type="checkbox" data-section="skillsSection" checked> Skills</label>
+    <label class="checkrow"><input type="checkbox" data-section="projectsSection" checked> Projects</label>
+    <label class="checkrow"><input type="checkbox" data-section="contactSection" checked> Contact</label>
+    <div class="group-title">Helpful tools</div>
+    <button class="btn" style="width:100%;margin-bottom:8px" id="printBtn">Print / Save as PDF</button>
+    <button class="btn" style="width:100%" id="sampleBtn">Restore sample content</button>
+    <p class="hint">Save stores your current edits in this browser on this device. Export downloads a standalone HTML file containing your current portfolio.</p>
+  </div>
+</aside>
+<main class="preview-wrap">
+  <div class="preview-top"><h2>Live website preview</h2><span>Changes appear as you type · Responsive preview</span></div>
+  <div class="preview-frame">
+    <article class="portfolio" id="portfolio">
+      <nav class="port-nav"><div class="port-logo" id="navName">ALEX <b>MORGAN.</b></div><div class="port-links"><span>ABOUT</span><span>EDUCATION</span><span>SKILLS</span><span>PROJECTS</span><span>CONTACT</span></div></nav>
+      <header class="hero">
+        <div><div class="eyebrow">HELLO, I'M</div><h1 id="viewName">Alex Morgan</h1><div class="eyebrow" id="viewRole">BCA STUDENT · ASPIRING DEVELOPER</div><p id="viewIntro"></p><a class="hero-cta" href="#contactSection"
